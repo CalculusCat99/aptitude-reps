@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptitude reps</title>
+<meta name="claude:search" content="A phone-friendly practice app for GMAT and CAT aptitude questions. You pick a section or topic and solve a short set of three to five multiple-choice problems, each labelled with its topic, with an explanation and quick tricks after every answer. It covers quant, verbal, data interpretation and logical reasoning, and tracks accuracy per topic. Also known as an MBA entrance quiz or aptitude drill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column, like an answer sheet. Options are OMR bubbles that fill in when chosen. */
+:root {
+  --paper: #f3f5f9;
+  --card: #ffffff;
+  --ink: #131a2b;
+  --muted: #5b6478;
+  --line: #d9deea;
+  --accent: #1c4fd8;
+  --accent-soft: #e4ebff;
+  --good: #1f7a3d;
+  --good-soft: #e1f3e6;
+  --bad: #b3261e;
+  --bad-soft: #fbe6e4;
+  --warn: #9a5b00;
+  --warn-soft: #fff1d6;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0e121b; --card: #181e2b; --ink: #e9edf7; --muted: #99a3b8; --line: #2b3447;
+    --accent: #7ea2ff; --accent-soft: #1d2a4d;
+    --good: #6fd08c; --good-soft: #15301f; --bad: #ff8f86; --bad-soft: #3a1b19;
+    --warn: #f1bb5b; --warn-soft: #36290f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e121b; --card: #181e2b; --ink: #e9edf7; --muted: #99a3b8; --line: #2b3447;
+  --accent: #7ea2ff; --accent-soft: #1d2a4d;
+  --good: #6fd08c; --good-soft: #15301f; --bad: #ff8f86; --bad-soft: #3a1b19;
+  --warn: #f1bb5b; --warn-soft: #36290f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--body); -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font: 700 26px/1.1 var(--display); margin: 0; letter-spacing: -0.01em; }
+h2 { font: 600 13px/1.2 var(--mono); margin: 0; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.top small { font: 500 12px var(--mono); color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Home */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.stat b { display: block; font: 700 24px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 500; min-height: 40px; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--card); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: 13px; color: var(--muted); }
+.go { background: var(--accent); color: var(--card); border: 0; border-radius: 12px; padding: 15px 18px; font: 600 17px var(--body); width: 100%; min-height: 54px; }
+.go:disabled { opacity: 0.45; cursor: default; }
+.ghost { background: none; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font-weight: 500; min-height: 48px; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.group { display: flex; flex-direction: column; gap: 6px; }
+.group h2 { padding: 8px 2px 2px; }
+details.topic { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+details.topic summary { list-style: none; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 12px 14px; cursor: pointer; }
+details.topic summary::-webkit-details-marker { display: none; }
+.tname { font-weight: 600; }
+.tmeta { font: 500 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.bar { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.tbody { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.pill { display: inline-block; font: 500 11px var(--mono); padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.pill.plain { background: none; border: 1px solid var(--line); color: var(--muted); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.good { background: var(--good-soft); color: var(--good); }
+ul.tips { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; }
+
+/* Quiz */
+.qbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 500 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
+.dots i.now { background: var(--accent); }
+.dots i.ok { background: var(--good); }
+.dots i.no { background: var(--bad); }
+.link { background: none; border: 0; padding: 8px 4px; color: var(--muted); text-decoration: underline; font: inherit; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.topicline { font: 700 20px/1.2 var(--display); margin: 0; text-wrap: balance; }
+.passage { background: var(--paper); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 12px 14px; font-size: 15px; line-height: 1.6; white-space: pre-line; max-height: 46vh; overflow-y: auto; }
+.qtext { font-size: 17px; line-height: 1.55; white-space: pre-line; margin: 0; }
+.tblwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+caption { caption-side: top; text-align: left; padding: 8px 12px; font: 500 12px var(--mono); color: var(--muted); }
+th, td { padding: 8px 12px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; font-weight: 600; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; min-height: 54px; font-size: 16px; line-height: 1.4; }
+.opt .bub { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); display: grid; place-items: center; font: 500 13px var(--mono); }
+.opt:disabled { cursor: default; color: var(--ink); opacity: 1; }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.right .bub { background: var(--good); border-color: var(--good); color: var(--card); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: var(--card); }
+.opt.dim { opacity: 0.6; }
+.verdict { font: 700 18px var(--display); margin: 0; }
+.verdict.ok { color: var(--good); }
+.verdict.no { color: var(--bad); }
+.explain { margin: 0; font-size: 15.5px; }
+details.tricks { border-top: 1px dashed var(--line); padding-top: 10px; }
+details.tricks summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 4px 0; }
+details.tricks ul { margin-top: 8px; }
+.sticky { position: sticky; bottom: 12px; }
+
+/* Done */
+.score { font: 700 44px/1 var(--display); margin: 0; font-variant-numeric: tabular-nums; }
+.rows { display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.row:first-child { border-top: 0; }
+.row .mk { font-weight: 700; }
+.row .mk.ok { color: var(--good); }
+.row .mk.no { color: var(--bad); }
+.row time { font: 500 12px var(--mono); color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) { .bar i { transition: width 0.3s; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script src="questions.js"></script>
+<script>
+(function () {
+  "use strict";
+  var QS = window.QUESTIONS || [];
+  var TIPS = window.TIPS || {};
+  var BY_ID = {};
+  QS.forEach(function (q) { BY_ID[q.id] = q; });
+  var SECTIONS = ["Quant", "Verbal", "Data & Logic"];
+  var EXAM = { G: "GMAT", C: "CAT", GC: "GMAT · CAT" };
+  var LEVEL = ["", "Easy", "Medium", "Hard"];
+  var LETTERS = "ABCDE";
+  var KEY = "aptitude-reps-v1";
+  var app = document.getElementById("app");
+
+  /* ---------- saved progress (this browser only) ---------- */
+  var store = loadStore();
+  function loadStore() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.q && s.days) return s;
+    } catch (e) {}
+    return { v: 1, q: {}, days: {} };
+  }
+  function saveStore() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  function dayKey(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function streak() {
+    var d = new Date(), n = 0;
+    if (!store.days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (store.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  /* ---------- state of the current screen ---------- */
+  var state = { view: "home", sec: "All", exam: "Both", size: 5, topic: null, set: [], perm: [], i: 0, ans: [], picked: null };
+  var qStart = Date.now(), tick = null, resetArmed = false;
+
+  function h(tag, props) {
+    var e = document.createElement(tag), k, v;
+    for (k in props || {}) {
+      v = props[k];
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (var i = 2; i < arguments.length; i++) append(e, arguments[i]);
+    return e;
+  }
+  function append(e, c) {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) c.forEach(function (x) { append(e, x); });
+    else e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function fmt(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+  /* ---------- choosing questions ---------- */
+  function pool(topic) {
+    return QS.filter(function (q) {
+      if (topic) return q.t === topic;
+      if (state.sec !== "All" && q.s !== state.sec) return false;
+      if (state.exam === "GMAT" && q.x.indexOf("G") < 0) return false;
+      if (state.exam === "CAT" && q.x.indexOf("C") < 0) return false;
+      return true;
+    });
+  }
+  // New questions first, then ones last answered wrong, then the ones answered right longest ago.
+  function buildSet(topic) {
+    var fresh = [], wrong = [], right = [];
+    pool(topic).forEach(function (q) {
+      var r = store.q[q.id];
+      (!r ? fresh : r.c ? right : wrong).push(q);
+    });
+    shuffle(fresh); shuffle(wrong);
+    right.sort(function (a, b) { return store.q[a.id].t - store.q[b.id].t; });
+    var order = fresh.concat(wrong, right), out = [], used = {};
+    order.forEach(function (q) {
+      if (out.length < state.size && (topic || !used[q.t])) { out.push(q.id); used[q.t] = 1; }
+    });
+    order.forEach(function (q) {
+      if (out.length < state.size && out.indexOf(q.id) < 0) out.push(q.id);
+    });
+    return topic ? out : shuffle(out);
+  }
+  // Options are shown in a fresh order each time, so the position of the answer cannot be memorised.
+  // Fixed-order questions (Data Sufficiency, numbered sentences) and closing options such as "None of the above" stay put.
+  var STAYS = /^(None of|It cannot|It depends|It never|It has no)/;
+  function optionOrder(q) {
+    var order = q.o.map(function (_, k) { return k; });
+    if (q.fix || q.o === window.DS_OPTIONS || q.t === "Odd Sentence Out") return order;
+    var free = order.filter(function (k) { return !STAYS.test(q.o[k]); });
+    var mixed = shuffle(free.slice());
+    free.forEach(function (k, n) { order[k] = mixed[n]; });
+    return order;
+  }
+  function startSet(topic) {
+    var set = buildSet(topic);
+    if (!set.length) return;
+    state.perm = set.map(function (id) { return optionOrder(BY_ID[id]); });
+    state.topic = topic || null; state.set = set; state.i = 0; state.ans = []; state.picked = null; state.view = "quiz";
+    qStart = Date.now();
+    render();
+  }
+
+  /* ---------- per-topic numbers ---------- */
+  function topicStats() {
+    var m = {};
+    QS.forEach(function (q) {
+      var t = m[q.t] || (m[q.t] = { name: q.t, s: q.s, x: q.x, total: 0, done: 0, n: 0, ok: 0 });
+      t.total++;
+      var r = store.q[q.id];
+      if (r) { t.done++; t.n += r.n; t.ok += r.ok; }
+    });
+    return m;
+  }
+
+  /* ---------- screens ---------- */
+  function render() {
+    clearInterval(tick);
+    app.textContent = "";
+    if (state.view === "quiz") renderQuiz();
+    else if (state.view === "done") renderDone();
+    else renderHome();
+    window.scrollTo(0, 0);
+  }
+
+  function seg(label, values, current, set) {
+    return h("div", { class: "field" }, h("span", { text: label }),
+      h("div", { class: "seg", role: "group", "aria-label": label }, values.map(function (v) {
+        return h("button", { type: "button", "aria-pressed": String(v === current), text: String(v), onclick: function () { set(v); render(); } });
+      })));
+  }
+
+  function renderHome() {
+    var stats = topicStats(), n = 0, ok = 0, done = 0;
+    Object.keys(stats).forEach(function (k) { n += stats[k].n; ok += stats[k].ok; done += stats[k].done; });
+    var today = store.days[dayKey(new Date())] || 0;
+    var count = pool().length;
+
+    app.append(
+      h("div", { class: "top" }, h("h1", { text: "Aptitude reps" }), h("small", { text: QS.length + " problems · GMAT + CAT" })),
+      h("div", { class: "stats" },
+        h("div", { class: "stat" }, h("b", { text: String(today) }), h("span", { text: "solved today" })),
+        h("div", { class: "stat" }, h("b", { text: String(streak()) }), h("span", { text: "day streak" })),
+        h("div", { class: "stat" }, h("b", { text: n ? Math.round(100 * ok / n) + "%" : "–" }), h("span", { text: "accuracy" }))),
+      h("div", { class: "card" },
+        seg("Section", ["All"].concat(SECTIONS), state.sec, function (v) { state.sec = v; }),
+        seg("Exam", ["Both", "GMAT", "CAT"], state.exam, function (v) { state.exam = v; }),
+        seg("Problems in a set", [3, 4, 5], state.size, function (v) { state.size = v; }),
+        h("button", { class: "go", type: "button", disabled: !count, text: "Start " + Math.min(state.size, count) + " problems", onclick: function () { startSet(null); } }),
+        h("p", { class: "hint", text: count ? "Mixed topics from " + count + " problems. New ones come first, then the ones you got wrong." : "No problems match these filters." }))
+    );
+
+    SECTIONS.forEach(function (sec) {
+      var rows = Object.keys(stats).map(function (k) { return stats[k]; }).filter(function (t) { return t.s === sec; });
+      if (!rows.length) return;
+      app.append(h("div", { class: "group" }, h("h2", { text: sec }), rows.map(topicRow)));
+    });
+
+    app.append(h("div", { class: "card" },
+      h("p", { class: "hint", text: done + " of " + QS.length + " problems tried. Progress is saved in this browser on this device only." }),
+      h("button", { class: "ghost", type: "button", text: resetArmed ? "Tap again to erase all progress" : "Reset progress", onclick: function () {
+        if (!resetArmed) { resetArmed = true; render(); return; }
+        resetArmed = false; store = { v: 1, q: {}, days: {} }; saveStore(); render();
+      } })));
+  }
+
+  function topicRow(t) {
+    var acc = t.n ? Math.round(100 * t.ok / t.n) : null;
+    var weak = t.n >= 3 && acc < 60;
+    var strong = t.done === t.total && acc >= 80;
+    return h("details", { class: "topic" },
+      h("summary", null,
+        h("span", { class: "tname" }, t.name, " ", weak ? h("span", { class: "pill warn", text: "Revise" }) : strong ? h("span", { class: "pill good", text: "Strong" }) : null),
+        h("span", { class: "tmeta", text: t.done + "/" + t.total + (acc == null ? "" : " · " + acc + "%") }),
+        h("span", { class: "bar" }, h("i", { style: "width:" + Math.round(100 * t.done / t.total) + "%" }))),
+      h("div", { class: "tbody" },
+        h("div", { class: "tags" }, h("span", { class: "pill plain", text: EXAM[t.x] })),
+        tipsList(t.name),
+        h("button", { class: "ghost", type: "button", text: "Practise " + t.name, onclick: function () { startSet(t.name); } })));
+  }
+  function tipsList(topic) {
+    return h("ul", { class: "tips" }, (TIPS[topic] || []).map(function (s) { return h("li", { text: s }); }));
+  }
+
+  function renderQuiz() {
+    var q = BY_ID[state.set[state.i]];
+    if (!q) { state.view = "home"; return renderHome(); }
+    var answered = state.picked != null;
+    var order = state.perm[state.i] || q.o.map(function (_, k) { return k; });
+    var rightAt = order.indexOf(q.a);
+    var timer = h("span", { text: answered ? fmt(state.ans[state.ans.length - 1].ms) : "0:00" });
+    if (!answered) {
+      tick = setInterval(function () { timer.textContent = fmt(Date.now() - qStart); }, 1000);
+    }
+
+    app.append(
+      h("div", { class: "qbar" },
+        h("div", { class: "dots", "aria-label": "Problem " + (state.i + 1) + " of " + state.set.length }, state.set.map(function (id, k) {
+          var a = state.ans[k];
+          return h("i", { class: a ? (a.ok ? "ok" : "no") : k === state.i ? "now" : "" });
+        })),
+        timer,
+        h("button", { class: "link", type: "button", text: "Quit", onclick: function () { state.view = state.ans.length ? "done" : "home"; render(); } })),
+      h("div", { class: "card" },
+        h("div", { class: "tags" },
+          h("span", { class: "pill plain", text: q.s }),
+          q.k ? h("span", { class: "pill", text: q.k }) : null,
+          h("span", { class: "pill plain", text: EXAM[q.x] }),
+          h("span", { class: "pill plain", text: LEVEL[q.d] })),
+        h("p", { class: "topicline", text: q.t }),
+        q.p ? h("div", { class: "passage", tabindex: "0", text: q.p }) : null,
+        q.tbl ? table(q.tbl) : null,
+        h("p", { class: "qtext", text: q.q })),
+      h("div", { class: "opts" }, order.map(function (orig, k) {
+        var text = q.o[orig], cls = "opt";
+        if (answered) cls += k === rightAt ? " right" : k === state.picked ? " wrong" : " dim";
+        return h("button", { class: cls, type: "button", disabled: answered, onclick: function () { choose(k); } },
+          h("span", { class: "bub", text: LETTERS[k] }), h("span", { text: text }));
+      }))
+    );
+
+    if (answered) {
+      var ok = state.picked === rightAt;
+      var last = state.i === state.set.length - 1;
+      app.append(
+        h("div", { class: "card" },
+          h("p", { class: "verdict " + (ok ? "ok" : "no"), text: ok ? "Correct" : "Not quite. The answer is " + LETTERS[rightAt] + "." }),
+          h("p", { class: "explain", text: q.e }),
+          h("details", { class: "tricks" }, h("summary", { text: "Quick tricks: " + q.t }), tipsList(q.t))),
+        h("button", { class: "go sticky", type: "button", text: last ? "See results" : "Next problem", onclick: next }));
+    }
+  }
+
+  function table(t) {
+    return h("div", { class: "tblwrap" }, h("table", null,
+      t.cap ? h("caption", { text: t.cap }) : null,
+      h("thead", null, h("tr", null, t.h.map(function (c) { return h("th", { scope: "col", text: c }); }))),
+      h("tbody", null, t.r.map(function (r) { return h("tr", null, r.map(function (c) { return h("td", { text: c }); })); }))));
+  }
+
+  function choose(k) {
+    if (state.picked != null) return;
+    var q = BY_ID[state.set[state.i]], ok = (state.perm[state.i] || [])[k] === q.a, ms = Date.now() - qStart;
+    state.picked = k;
+    state.ans.push({ id: q.id, ok: ok, ms: ms });
+    var r = store.q[q.id] || { n: 0, ok: 0 };
+    r.n++; if (ok) r.ok++; r.c = ok ? 1 : 0; r.t = Date.now();
+    store.q[q.id] = r;
+    var d = dayKey(new Date());
+    store.days[d] = (store.days[d] || 0) + 1;
+    saveStore();
+    render();
+    var v = app.querySelector(".verdict");
+    if (v) v.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  function next() {
+    state.picked = null;
+    if (state.i >= state.set.length - 1) { state.view = "done"; }
+    else { state.i++; qStart = Date.now(); }
+    render();
+  }
+
+  function renderDone() {
+    var ok = state.ans.filter(function (a) { return a.ok; }).length;
+    var total = state.ans.reduce(function (s, a) { return s + a.ms; }, 0);
+    var missed = [];
+    state.ans.forEach(function (a) { var t = BY_ID[a.id].t; if (!a.ok && missed.indexOf(t) < 0) missed.push(t); });
+    app.append(
+      h("div", { class: "top" }, h("h1", { text: "Set done" }), h("small", { text: fmt(total) + " total" })),
+      h("div", { class: "card" },
+        h("p", { class: "score", text: ok + " / " + state.ans.length }),
+        h("p", { class: "hint", text: missed.length ? "Worth a look: " + missed.join(", ") + "." : "All correct." }),
+        h("div", { class: "rows" }, state.ans.map(function (a) {
+          return h("div", { class: "row" },
+            h("span", { class: "mk " + (a.ok ? "ok" : "no"), text: a.ok ? "✓" : "✗" }),
+            h("span", { text: BY_ID[a.id].t }),
+            h("time", { text: fmt(a.ms) }));
+        }))),
+      h("div", { class: "two" },
+        h("button", { class: "ghost", type: "button", text: "Home", onclick: function () { state.view = "home"; render(); } }),
+        h("button", { class: "go", type: "button", text: "Another set", onclick: function () { startSet(state.topic); } }))
+    );
+  }
+
+  /* ---------- start, keeping the open set across page updates ---------- */
+  function start(saved) {
+    if (saved && saved.view && Array.isArray(saved.set)) {
+      Object.assign(state, saved);
+      if (state.set.some(function (id) { return !BY_ID[id]; }) || !Array.isArray(state.perm) || state.perm.length !== state.set.length) { state.set = []; state.ans = []; state.picked = null; }
+      state.ans = (state.ans || []).filter(function (a) { return BY_ID[a.id]; });
+      if (state.view !== "home" && !state.set.length) state.view = "home";
+      if (state.i >= state.set.length) state.i = Math.max(0, state.set.length - 1);
+    }
+    var hot = window.claude && window.claude.hot;
+    if (hot && hot.snapshot) hot.snapshot(function () { return state; });
+    render();
+  }
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>
