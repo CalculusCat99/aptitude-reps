@@ -6,10 +6,10 @@
 // To add questions, append more f(...) lines under the right topic. Never reuse or change an id:
 // saved progress is stored against it.
 
-window.QUESTIONS = [];
+window.QUESTIONS = window.QUESTIONS || [];
 (function () {
   const add = (s, t, x) => (id, d, q, o, a, e, m) =>
-    window.QUESTIONS.push(Object.assign({ id, s, t, x, d, q, o, a, e }, m || {}));
+    window.QUESTIONS.push(Object.assign({ id, s, t, x, d: d < 3 ? 1 : 2, q, o, a, e }, m || {}));   // this first set is warm-up level: 1-2 written here show as Warm-up, 3 as Exam level
   let f;
 
   /* ============================ QUANT ============================ */
@@ -355,7 +355,7 @@ window.QUESTIONS = [];
   f("stt2", 2, "Every value in a data set is increased by 5. What happens to the standard deviation?",
     ["It increases by 5", "It increases by √5", "It is unchanged", "It is multiplied by 5"], 2,
     "Adding a constant shifts every value and the mean equally, so the spread does not change.");
-  f("stt3", 2, "What is the standard deviation of 2, 4, 6, 8, 10?",
+  f("stt3", 2, "What is the population standard deviation of 2, 4, 6, 8, 10?",
     ["2", "2√2", "√10", "4"], 1,
     "Mean = 6. Squared deviations: 16, 4, 0, 4, 16, mean 8. SD = √8 = 2√2.");
   f("stt4", 3, "Five distinct positive integers have a mean of 10 and a median of 12. What is the largest possible value of the biggest number?",
@@ -640,7 +640,7 @@ window.QUESTIONS = [];
 })();
 
 // Quick tricks per topic, shown on the home screen and after each answer.
-window.TIPS = {
+Object.assign(window.TIPS = window.TIPS || {}, {
   "Percentages": ["Successive changes multiply: +25% then −20% is 1.25 × 0.80.", "If A is x% less than B, B is x/(100 − x) × 100 % more than A.", "When something dries or evaporates, track the part that does not change."],
   "Profit & Loss": ["Profit % is always on cost price unless told otherwise.", "Mark-up then discount: multiply the two factors.", "Same selling price, x% gain on one and x% loss on the other: overall loss of x²/100 %."],
   "Simple & Compound Interest": ["For 2 years, CI − SI = P(r/100)².", "If a sum becomes k times in n years at CI, it becomes kᵐ times in m × n years.", "Half-yearly compounding: halve the rate, double the periods."],
@@ -684,4 +684,4 @@ window.TIPS = {
   "Matching Puzzles": ["Make a grid and fill in direct facts first.", "Use 'different' to eliminate: once placed, nobody else can have it.", "Test the two cases when a clue leaves two options."],
   "Cubes": ["n × n × n painted cube: 8 corners with 3 faces painted.", "Two faces: 12(n − 2). One face: 6(n − 2)². None: (n − 2)³."],
   "Clocks": ["Angle between hands = |30H − 5.5M|.", "Minute hand gains 5.5° a minute on the hour hand.", "If the result is over 180°, subtract from 360° for the smaller angle."]
-};
+});
